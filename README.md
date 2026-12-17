@@ -3,18 +3,22 @@
 Тот же минималистичный трекер денег FinTrack, но на **Kotlin Multiplatform + Compose Multiplatform**:
 одна общая логика и один UI работают на **Android**, **Windows** и **Linux**.
 
-Старт — с нуля: баланс `0 ₽`, журнал пуст. Демо-набор за месяц включается кнопкой
-«Показать демо», «Начать с нуля» очищает журнал. Данные пока живут в памяти процесса —
-синхронизации и постоянного хранилища в этой версии нет.
+Старт — с нуля: баланс `0 ₽`, журнал пуст. Демо-набор за 6 месяцев включается кнопкой
+«Показать демо», «Начать с нуля» очищает журнал. Состояние сохраняется между запусками:
+Android — `SharedPreferences("fintrack_kmp")`, Desktop — `~/.fintrack-kmp/fintrack.state.v1`
+(JSON, версия схемы `1`; повреждённые данные игнорируются).
 
 ## Что умеет
 
-- доходы и расходы: сумма, комментарий, категория по умолчанию;
-- баланс, итоги доходов и расходов заново считаются из списка операций;
-- пустое состояние с нулём на старте и демо-данные по кнопке;
-- тёмная «космическая» тема в одной палитре с веб-версией FinTrack и портфолио;
-- общая доменная логика (`FinanceState`, формат денег, парсинг суммы) в `commonMain`;
-- `expect/actual` для имени платформы (`Android` / `Desktop JVM`).
+- **Обзор месяца**: баланс, доходы, расходы, норма сбережений, сравнение с прошлым месяцем;
+- **Аналитика**: график доходов и расходов за 6 месяцев, кольцевая диаграмма расходов по
+  категориям (топ-6 + «Остальное»), бюджет по правилу 50/30/20, короткие выводы по цифрам;
+- **Операции**: добавление дохода/расхода (сумма, категория, дата `ГГГГ-ММ-ДД`, комментарий),
+  поиск по категории/комментарию, удаление отдельных операций, переключение месяца;
+- валидация форм: сумма `> 0` и `≤ 1 млрд`, существующая категория, корректная дата;
+- тёмная «космическая» тема в одной палитре с веб-версией FinTrack и портфолио, белые кнопки;
+- общая доменная логика (`FinanceState`, аналитика, формат денег, парсинг суммы) в `commonMain`;
+- `expect/actual`: `platformName()`, `todayIso()` и `LocalStore` для Android/Desktop.
 
 ## Платформы и запуск
 
@@ -58,23 +62,25 @@ composeApp/
 ├── build.gradle.kts
 └── src/
     ├── commonMain/kotlin/com/fpvboy/fintrack/
-    │   ├── Finance.kt      # FinanceState, Transaction, demo(), formatRubles, parseAmount
-    │   ├── App.kt          # Compose UI (Material 3, тёмная тема)
-    │   └── Platform.kt     # expect fun platformName()
-    ├── commonTest/kotlin/com/fpvboy/fintrack/FinanceTest.kt
-    ├── androidMain/        # MainActivity + AndroidManifest + actual platformName
-    └── desktopMain/        # Window + actual platformName
+    │   ├── Finance.kt      # модели, FinanceState, аналитика, формат, демо, FinanceStore
+    │   ├── App.kt          # Compose UI: обзор / операции / аналитика (Material 3, тёмная тема)
+    │   └── Platform.kt     # expect platformName / todayIso / LocalStore
+    ├── commonTest/kotlin/com/fpvboy/fintrack/FinanceTest.kt   # 8 тестов
+    ├── androidMain/        # MainActivity, AndroidManifest, actual (SharedPreferences)
+    └── desktopMain/        # Main.kt (Window), actual (файлы в ~/.fintrack-kmp)
 ```
 
 ## Как устроено
 
-- `FinanceState` — неизменяемое состояние: список операций и `nextId`. `balance =
-  income - expense`, суммы считаются из операций, а не хранятся отдельно.
-- `add()` валидирует сумму (`> 0`), пустой комментарий заменяет категорией.
-- Демо — тот же `add()` с фиксированным набором операций; старт и `clear()` возвращают
-  пустой `FinanceState()`.
+- `FinanceState` — неизменяемое состояние: список операций, `isDemo`, `nextId`.
+  `add()` валидирует ввод и возвращает новое состояние; `delete()` убирает операцию;
+  `clear()` возвращает пустой старт.
+- Сводки (`summarize`, `expensesByCategory`, `monthlySeries`, `budgetSplit`, `buildInsights`)
+  считаются из списка операций, поэтому баланс и графики всегда согласованы с журналом.
+- `FinanceStore` сериализует состояние через `kotlinx.serialization` в `LocalStore`;
+  при ошибке чтения/декодирования возвращается пустой `FinanceState`.
 - UI вызывает только методы состояния; Android и Desktop отличаются лишь точкой входа
-  (`MainActivity` / `Main.kt`).
+  (`MainActivity` / `Main.kt`) и реализацией `LocalStore`.
 
 ### AGP 9 и KMP
 
@@ -92,6 +98,6 @@ composeApp/
 
 ## Ограничения
 
-- Нет сохранения между запусками, редактирования и удаления отдельных операций.
-- Нет графиков и аналитики 50/30/20 — это есть в веб-версии FinTrack.
+- Нет редактирования операций (только добавление и удаление).
+- Нет синхронизации между устройствами и экспорта данных.
 - Нет подписи release-APK: собирается debug-вариант.
