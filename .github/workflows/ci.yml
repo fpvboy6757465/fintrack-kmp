@@ -15,7 +15,11 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
-      - uses: android-actions/setup-android@v3
+      - name: Install Android platform
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;36.0.0"
       - name: Tests, Android APK and Linux package
         run: |
           chmod +x gradlew
@@ -36,10 +40,12 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
-      - name: Tests and Windows MSI
+      - name: Tests and Windows app image
         shell: pwsh
-        run: .\gradlew.bat :composeApp:desktopTest :composeApp:packageMsi
+        run: |
+          .\gradlew.bat :composeApp:desktopTest :composeApp:createDistributable
+          Compress-Archive -Path composeApp\build\compose\binaries\main\app\FinTrack\* -DestinationPath composeApp\build\compose\binaries\main\FinTrack-windows-x64.zip
       - uses: actions/upload-artifact@v4
         with:
           name: fintrack-windows
-          path: composeApp/build/compose/binaries/main/msi/*.msi
+          path: composeApp/build/compose/binaries/main/FinTrack-windows-x64.zip

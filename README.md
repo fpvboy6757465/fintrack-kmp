@@ -37,19 +37,19 @@
 # → composeApp/build/compose/binaries/main/deb/fintrack_1.0.0_amd64.deb
 ```
 
-Windows (в PowerShell, на Windows с установленным WiX 3 для MSI):
+Windows (в PowerShell, JDK 21):
 
 ```powershell
-.\gradlew.bat :composeApp:desktopTest :composeApp:packageMsi
-# → composeApp\build\compose\binaries\main\msi\FinTrack-1.0.0.msi
+.\gradlew.bat :composeApp:desktopTest :composeApp:createDistributable
+# → composeApp\build\compose\binaries\main\app\FinTrack\FinTrack.exe
+Compress-Archive -Path composeApp\build\compose\binaries\main\app\FinTrack\* `
+  -DestinationPath composeApp\build\compose\binaries\main\FinTrack-windows-x64.zip
 ```
 
-Если WiX нет, работает `.\gradlew.bat :composeApp:createDistributable` — появится
-`composeApp\build\compose\binaries\main\app\FinTrack\FinTrack.exe` с встроенным рантаймом.
+Готовый `FinTrack.exe` запускается без установленного JDK: рантайм лежит рядом в `runtime/`.
 
-> Windows-сборка и MSI на локальной Linux-машине не проверялись: их собирает
-> Windows-джоба GitHub Actions. Локально проверены `desktopTest`, Android APK,
-> Linux app-image и `.deb`.
+> Windows-сборка на локальной Linux-машине не проверялась: её собирает Windows-джоба
+> GitHub Actions. Локально проверены `desktopTest`, Android APK, Linux app-image и `.deb`.
 
 ## Структура
 
@@ -88,7 +88,7 @@ composeApp/
 `.github/workflows/ci.yml` на каждый push и pull request:
 
 - **linux** — `desktopTest`, `assembleDebug`, `packageDeb`; артефакты APK и `.deb`;
-- **windows** — `desktopTest`, `packageMsi`; артефакт `.msi`.
+- **windows** — `desktopTest`, `createDistributable`; артефакт `FinTrack-windows-x64.zip` с `FinTrack.exe`.
 
 ## Ограничения
 
