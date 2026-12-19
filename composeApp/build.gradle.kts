@@ -85,7 +85,7 @@ compose.desktop {
             targetFormats(TargetFormat.Deb, TargetFormat.Msi)
             packageName = "FinTrack"
             packageVersion = "1.0.0"
-            description = "FinTrack — офлайн-трекер личных финансов"
+            description = "FinTrack: офлайн-трекер личных финансов"
             vendor = "fpv boy"
         }
     }

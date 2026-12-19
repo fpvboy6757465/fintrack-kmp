@@ -22,22 +22,22 @@ data class Category(
 )
 
 val CATEGORIES = listOf(
-    Category("salary", "Зарплата", TxType.INCOME, CategoryGroup.INCOME, 0xFF1F7A5A, "💼"),
-    Category("freelance", "Фриланс", TxType.INCOME, CategoryGroup.INCOME, 0xFF3B8F6B, "🧑‍💻"),
-    Category("investments", "Инвестиции", TxType.INCOME, CategoryGroup.INCOME, 0xFF5AA57D, "📈"),
-    Category("gifts", "Подарки", TxType.INCOME, CategoryGroup.INCOME, 0xFF86BF9D, "🎁"),
-    Category("other-income", "Другое", TxType.INCOME, CategoryGroup.INCOME, 0xFFA9D2B9, "✨"),
-    Category("housing", "Жильё", TxType.EXPENSE, CategoryGroup.NEED, 0xFF2F6F5E, "🏠"),
-    Category("groceries", "Продукты", TxType.EXPENSE, CategoryGroup.NEED, 0xFF6FA14A, "🥑"),
-    Category("transport", "Транспорт", TxType.EXPENSE, CategoryGroup.NEED, 0xFF3B82A6, "🚇"),
-    Category("health", "Здоровье", TxType.EXPENSE, CategoryGroup.NEED, 0xFFE07A5F, "💊"),
-    Category("education", "Образование", TxType.EXPENSE, CategoryGroup.NEED, 0xFF8A7FD1, "📚"),
-    Category("utilities", "Связь и ЖКХ", TxType.EXPENSE, CategoryGroup.NEED, 0xFFD9A441, "📱"),
-    Category("cafe", "Кафе", TxType.EXPENSE, CategoryGroup.WANT, 0xFFF08A5D, "☕"),
-    Category("entertainment", "Развлечения", TxType.EXPENSE, CategoryGroup.WANT, 0xFFD65A7A, "🎬"),
-    Category("shopping", "Покупки", TxType.EXPENSE, CategoryGroup.WANT, 0xFFC084FC, "🛍️"),
-    Category("travel", "Путешествия", TxType.EXPENSE, CategoryGroup.WANT, 0xFF2DD4BF, "✈️"),
-    Category("other-expense", "Другое", TxType.EXPENSE, CategoryGroup.WANT, 0xFF9CA3AF, "🧩"),
+    Category("salary", "Зарплата", TxType.INCOME, CategoryGroup.INCOME, 0xFF1F7A5A, "З"),
+    Category("freelance", "Фриланс", TxType.INCOME, CategoryGroup.INCOME, 0xFF3B8F6B, "Ф"),
+    Category("investments", "Инвестиции", TxType.INCOME, CategoryGroup.INCOME, 0xFF5AA57D, "И"),
+    Category("gifts", "Подарки", TxType.INCOME, CategoryGroup.INCOME, 0xFF86BF9D, "П"),
+    Category("other-income", "Другое", TxType.INCOME, CategoryGroup.INCOME, 0xFFA9D2B9, "Д"),
+    Category("housing", "Жильё", TxType.EXPENSE, CategoryGroup.NEED, 0xFF2F6F5E, "Ж"),
+    Category("groceries", "Продукты", TxType.EXPENSE, CategoryGroup.NEED, 0xFF6FA14A, "П"),
+    Category("transport", "Транспорт", TxType.EXPENSE, CategoryGroup.NEED, 0xFF3B82A6, "Т"),
+    Category("health", "Здоровье", TxType.EXPENSE, CategoryGroup.NEED, 0xFFE07A5F, "З"),
+    Category("education", "Образование", TxType.EXPENSE, CategoryGroup.NEED, 0xFF8A7FD1, "О"),
+    Category("utilities", "Связь и ЖКХ", TxType.EXPENSE, CategoryGroup.NEED, 0xFFD9A441, "С"),
+    Category("cafe", "Кафе", TxType.EXPENSE, CategoryGroup.WANT, 0xFFF08A5D, "К"),
+    Category("entertainment", "Развлечения", TxType.EXPENSE, CategoryGroup.WANT, 0xFFD65A7A, "Р"),
+    Category("shopping", "Покупки", TxType.EXPENSE, CategoryGroup.WANT, 0xFFC084FC, "П"),
+    Category("travel", "Путешествия", TxType.EXPENSE, CategoryGroup.WANT, 0xFF2DD4BF, "П"),
+    Category("other-expense", "Другое", TxType.EXPENSE, CategoryGroup.WANT, 0xFF9CA3AF, "Д"),
 )
 
 val OTHER_CATEGORY = Category(
@@ -354,7 +354,7 @@ fun buildInsights(allTransactions: List<Transaction>, month: String): List<Insig
     val monthly = filterByMonth(allTransactions, month)
     if (monthly.isEmpty()) {
         return listOf(
-            Insight("empty", "Нет данных за месяц", "Добавьте операции или переключитесь на другой месяц — аналитика появится сразу.", InsightTone.NEUTRAL),
+            Insight("empty", "Нет данных за месяц", "Добавьте операции или переключитесь на другой месяц: аналитика появится сразу.", InsightTone.NEUTRAL),
         )
     }
     val summary = summarize(monthly)
@@ -363,9 +363,9 @@ fun buildInsights(allTransactions: List<Transaction>, month: String): List<Insig
 
     if (summary.income > 0) {
         if (summary.savingsRate >= 20) {
-            insights += Insight("savings", "Норма сбережений", "Вы сохраняете ${formatPercent(summary.savingsRate)} дохода — это не ниже цели 20%.", InsightTone.POSITIVE)
+            insights += Insight("savings", "Норма сбережений", "Вы сохраняете ${formatPercent(summary.savingsRate)} дохода, это не ниже цели 20%.", InsightTone.POSITIVE)
         } else if (summary.balance >= 0) {
-            insights += Insight("savings", "Норма сбережений", "Сейчас ${formatPercent(summary.savingsRate)} дохода. Цель — 20%: осталось ${formatMoney(maxOf(0.0, summary.income * 0.2 - summary.balance))}.", InsightTone.NEUTRAL)
+            insights += Insight("savings", "Норма сбережений", "Сейчас ${formatPercent(summary.savingsRate)} дохода. Цель 20%: осталось ${formatMoney(maxOf(0.0, summary.income * 0.2 - summary.balance))}.", InsightTone.NEUTRAL)
         } else {
             insights += Insight("savings", "Дефицит месяца", "Расходы превышают доходы на ${formatMoney(abs(summary.balance))}.", InsightTone.WARNING)
         }
@@ -374,7 +374,7 @@ fun buildInsights(allTransactions: List<Transaction>, month: String): List<Insig
     }
 
     expensesByCategory(monthly).firstOrNull()?.let { top ->
-        insights += Insight("top-category", "Крупнейшая категория", "${top.category.name} — ${formatPercent(top.share)} расходов, или ${formatMoney(top.amount)}.", InsightTone.NEUTRAL)
+        insights += Insight("top-category", "Крупнейшая категория", "${top.category.name}: ${formatPercent(top.share)} расходов, или ${formatMoney(top.amount)}.", InsightTone.NEUTRAL)
     }
 
     if (previous.expenses > 0) {
@@ -390,7 +390,7 @@ fun buildInsights(allTransactions: List<Transaction>, month: String): List<Insig
     if (expenses.isNotEmpty()) {
         val total = expenses.sumOf { it.amount }
         val largest = expenses.maxOf { it.amount }
-        insights += Insight("average", "Средний чек", "${formatMoney(total / expenses.size)} за операцию, крупнейшая — ${formatMoney(largest)}.", InsightTone.NEUTRAL)
+        insights += Insight("average", "Средний чек", "${formatMoney(total / expenses.size)} за операцию, крупнейшая ${formatMoney(largest)}.", InsightTone.NEUTRAL)
     }
     return insights
 }

@@ -40,7 +40,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -115,7 +114,7 @@ fun App() {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Brush.verticalGradient(listOf(Color(0xFF1A1C21), Bg, Color(0xFF121417)))),
+                .background(Bg),
             contentAlignment = Alignment.TopCenter,
         ) {
             Column(
@@ -133,7 +132,7 @@ fun App() {
                 ) {
                     Text("FinTrack", color = Ink, fontSize = 26.sp, fontWeight = FontWeight.Bold)
                     Text(
-                        "KMP · ${platformName()}",
+                        "KMP, ${platformName()}",
                         color = Cyan,
                         fontSize = 11.sp,
                         fontFamily = labelFont,
@@ -191,7 +190,7 @@ fun App() {
                 if (!state.isDemo && state.transactions.isEmpty()) {
                     PanelBox {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Журнал пуст · баланс 0 ₽", color = Ink, fontWeight = FontWeight.SemiBold)
+                            Text("Журнал пуст, баланс 0 ₽", color = Ink, fontWeight = FontWeight.SemiBold)
                             Text(
                                 "Добавьте первую операцию или посмотрите, как выглядят графики на демо-данных за 6 месяцев.",
                                 color = Muted,
@@ -210,7 +209,7 @@ fun App() {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text("Демо-режим: 6 месяцев учебных операций", color = Ink, fontWeight = FontWeight.SemiBold)
                             Text(
-                                "Изучите графики, затем начните с нуля и внесите свои операции — данные хранятся локально.",
+                                "Изучите графики, затем начните с нуля и внесите свои операции. Данные хранятся локально.",
                                 color = Muted,
                                 fontSize = 12.sp,
                             )
@@ -313,7 +312,7 @@ fun App() {
                 }
 
                 Text(
-                    "FinTrack KMP · офлайн-first · общая логика для Android, Windows и Linux",
+                    "FinTrack KMP, офлайн-first, общая логика для Android, Windows и Linux",
                     color = Muted,
                     fontSize = 10.sp,
                     fontFamily = labelFont,
@@ -348,7 +347,7 @@ private fun OverviewContent(
                 "Расходы",
                 formatMoney(summary.expenses),
                 if (monthlyEmpty) "нет операций за месяц"
-                else "${deltaHint(summary.expenses, previous.expenses, false)} · ${monthLabel(addMonths(month, -1), true)}",
+                else "${deltaHint(summary.expenses, previous.expenses, false)}, ${monthLabel(addMonths(month, -1), true)}",
                 Pink,
                 Modifier.weight(1f),
             )
@@ -382,7 +381,7 @@ private fun OverviewContent(
                 SectionHead("${monthLabel(month)}", "Последние операции")
                 val recent = filterTransactions(monthly, null, "").take(5)
                 if (recent.isEmpty()) {
-                    EmptyNote("Журнал за месяц пуст.", "Добавьте операцию — аналитика пересчитается автоматически.")
+                    EmptyNote("Журнал за месяц пуст.", "Добавьте операцию, и аналитика пересчитается автоматически.")
                 } else {
                     recent.forEach { tx ->
                         TransactionRow(tx, onDelete)
@@ -420,7 +419,7 @@ private fun AnalyticsContent(
                 SectionHead(monthLabel(month), "Правило 50 / 30 / 20", "доход ${formatMoney(summary.income)}")
                 BudgetBars(split)
                 Text(
-                    "Ориентир для планирования: до 50% дохода — обязательные расходы, до 30% — желания, минимум 20% — сбережения.",
+                    "Ориентир для планирования: до 50% дохода на обязательные расходы, до 30% на желания, минимум 20% на сбережения.",
                     color = Muted,
                     fontSize = 11.sp,
                 )
@@ -556,7 +555,7 @@ private fun TransactionFormPanel(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 categoriesFor(type).forEach { category ->
-                    ChoiceChip("${category.icon} ${category.name}", categoryId == category.id) {
+                    ChoiceChip(category.name, categoryId == category.id) {
                         onCategoryChange(category.id)
                     }
                 }
@@ -580,7 +579,7 @@ private fun SectionHead(eyebrow: String, title: String, meta: String? = null) {
         verticalAlignment = Alignment.Bottom,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(eyebrow.uppercase(), color = Cyan, fontSize = 10.sp, fontFamily = labelFont)
+            Text(eyebrow, color = Cyan, fontSize = 11.sp, fontFamily = labelFont)
             Text(title, color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
         }
         if (meta != null) {
@@ -607,7 +606,7 @@ private fun StatCard(label: String, value: String, hint: String, accent: Color, 
         modifier = modifier.border(1.dp, Line, RoundedCornerShape(18.dp)),
     ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(label.uppercase(), color = accent, fontSize = 9.sp, fontFamily = labelFont)
+            Text(label, color = accent, fontSize = 10.sp, fontFamily = labelFont)
             Text(value, color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             Text(hint, color = Muted, fontSize = 10.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
@@ -639,7 +638,7 @@ private fun TransactionRow(tx: Transaction, onDelete: (Long) -> Unit) {
         Column(Modifier.weight(1f)) {
             Text(category.name, color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             Text(
-                "${formatDateShort(tx.date)} · ${tx.note.ifBlank { "Без комментария" }}",
+                "${formatDateShort(tx.date)}, ${tx.note.ifBlank { "Без комментария" }}",
                 color = Muted,
                 fontSize = 11.sp,
                 maxLines = 1,
@@ -795,7 +794,7 @@ private fun BudgetBars(split: BudgetSplit) {
                     }
                     Column(horizontalAlignment = Alignment.End) {
                         Text(formatMoney(row.amount), color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                        Text("${formatPercent(row.share, 1)} · цель ${row.target}%", color = Muted, fontSize = 10.sp, fontFamily = labelFont)
+                        Text("${formatPercent(row.share, 1)}, цель ${row.target}%", color = Muted, fontSize = 10.sp, fontFamily = labelFont)
                     }
                 }
                 Box(
